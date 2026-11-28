@@ -7,6 +7,7 @@ import com.microsoft.playwright.junit.UsePlaywright;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.junit.annotation.User;
+import io.student.rangiffler.junit.extension.BrowserTimeouts;
 import io.student.rangiffler.junit.extension.BrowserOptions;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.utils.RandomDataUtils;
@@ -16,7 +17,7 @@ import org.junit.jupiter.api.Test;
 @UiTest
 @DisplayName("Вход с некорректными учётными данными")
 @UsePlaywright(LoginNegativeTest.EnglishLocale.class)
-public class LoginNegativeTest {
+public class LoginNegativeTest implements BrowserTimeouts {
 
     /**
      * Английская локаль для проверки текста ошибок входа.

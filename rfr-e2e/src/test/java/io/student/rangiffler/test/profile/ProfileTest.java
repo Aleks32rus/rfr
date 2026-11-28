@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
 import io.student.rangiffler.junit.annotation.UiTest;
+import io.student.rangiffler.junit.extension.BrowserTimeouts;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.ProfilePage;
 import org.junit.jupiter.api.DisplayName;
@@ -15,7 +16,7 @@ import java.util.Objects;
 
 @UiTest
 @DisplayName("Редактирование профиля")
-public class ProfileTest {
+public class ProfileTest implements BrowserTimeouts {
     private static final String INITIAL_COUNTRY = "Russian Federation";
     private static final String SAVED_COUNTRY = "France";
     private static final String OTHER_COUNTRY = "Canada";
