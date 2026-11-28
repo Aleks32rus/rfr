@@ -1,22 +1,20 @@
 package io.student.rangiffler.test.profile;
 
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.junit.UsePlaywright;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
+import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.ProfilePage;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.Objects;
 
-@Tag("ui")
+@UiTest
 @DisplayName("Редактирование профиля")
-@UsePlaywright
 public class ProfileTest {
     private static final String INITIAL_COUNTRY = "Russian Federation";
     private static final String SAVED_COUNTRY = "France";

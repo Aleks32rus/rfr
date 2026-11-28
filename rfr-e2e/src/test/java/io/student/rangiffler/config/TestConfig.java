@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.util.Locale;
 
 /**
- * Адреса окружения: системные свойства имеют приоритет над переменными окружения и значениями по умолчанию.
+ * Настройки тестового окружения с приоритетом системных свойств над переменными окружения.
  */
 public final class TestConfig {
     private static final String DEFAULT_FRONT_URL = "http://localhost:3001";
@@ -44,6 +44,14 @@ public final class TestConfig {
     public static Duration standTimeout() {
         return Duration.ofSeconds(Long.parseLong(System.getProperty("rfr.standTimeout",
                 System.getenv().getOrDefault("RFR_STAND_TIMEOUT", "180"))));
+    }
+
+    public static int viewportWidth() {
+        return Integer.parseInt(value("viewport.width", "1920"));
+    }
+
+    public static int viewportHeight() {
+        return Integer.parseInt(value("viewport.height", "1080"));
     }
 
     public static URI dbAddress() {
