@@ -1,22 +1,21 @@
 package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.junit.UsePlaywright;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
+import io.student.rangiffler.junit.annotation.UiTest;
+import io.student.rangiffler.junit.extension.BrowserTimeouts;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.PeoplePage;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
  * Проверяет состав, доступные кнопки и пустое состояние вкладки People.
  */
-@Tag("ui")
-@UsePlaywright
+@UiTest
 @DisplayName("Вкладка исходящих приглашений")
-final class OutcomeInvitationsTabTest {
+final class OutcomeInvitationsTabTest implements BrowserTimeouts {
     @Test
     @DisplayName("Исходящее приглашение помечено как ожидающее принятия")
     void invitationCannotOmitWaitingStatus(Page page, @User(outcomeInvitations = 1) TestUser user) {

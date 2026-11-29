@@ -6,13 +6,14 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.page.component.HeaderComponent;
+import io.student.rangiffler.ui.page.MyTravelsPage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /**
  * Страница путешествий, доступная после авторизации.
  */
-public final class TravelsPage {
+public final class TravelsPage implements TravelsNavigation {
     public static String URL = TestConfig.FRONT_URL + "/my-travels";
 
     private final Page page;
@@ -98,5 +99,12 @@ public final class TravelsPage {
     @Step("Открыть профиль текущего пользователя")
     public ProfilePage profile() {
         return header.profile();
+    }
+
+    @Override
+    @Step("Открыть Мою карту")
+    public MyTravelsPage clickMyMap() {
+        navigation.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("My map").setExact(true)).click();
+        return new MyTravelsPage(page);
     }
 }
