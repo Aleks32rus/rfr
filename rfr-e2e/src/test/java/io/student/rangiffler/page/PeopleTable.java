@@ -17,7 +17,7 @@ public final class PeopleTable {
     PeopleTable(Page page, Locator root) {
         this.page = page;
         this.root = root;
-        this.rows = root.getByRole(AriaRole.TABLE).locator("tbody").getByRole(AriaRole.ROW);
+        this.rows = root.getByTestId("people-row");
     }
 
     void fillSearch(String username) {
@@ -31,10 +31,7 @@ public final class PeopleTable {
     }
 
     PeopleRow row(String username) {
-        return new PeopleRow(rows.filter(new Locator.FilterOptions().setHas(
-                page.getByRole(AriaRole.CELL, new Page.GetByRoleOptions().setName(username).setExact(true))
-                        .and(page.locator("td:nth-child(2)"))
-        )));
+        return new PeopleRow(rowOf(username));
     }
 
     void shouldHaveFriends(int count) {
@@ -46,12 +43,18 @@ public final class PeopleTable {
     }
 
     void shouldHavePeople(String... usernames) {
-        assertThat(rows.locator("td:nth-child(2)")).hasText(usernames);
+        assertThat(rows.getByTestId("people-username")).hasText(usernames);
     }
 
     void shouldBeEmpty() {
         assertThat(root.getByRole(AriaRole.ALERT).or(root.getByText("There are no users yet",
                 new Locator.GetByTextOptions().setExact(true)))).hasText(new String[]{"There are no users yet"});
+    }
+
+    private Locator rowOf(String username) {
+        return rows.filter(new Locator.FilterOptions().setHas(
+                page.getByText(username, new Page.GetByTextOptions().setExact(true))
+        ));
     }
 
     private void shouldHaveRows(String action, int count) {
