@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
+import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.PhotoCard;
 
 import java.util.regex.Pattern;
@@ -14,6 +15,8 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  * Представляет режимы, фильтр страны и карточки ленты путешествий.
  */
 public final class MyTravelsPage implements MyTravelsScreen {
+    public static String URL = TestConfig.FRONT_URL + "/my-travels";
+
     private final Page page;
     private final Locator main;
     private final Locator cards;
@@ -58,7 +61,10 @@ public final class MyTravelsPage implements MyTravelsScreen {
     @Override
     @Step("Найти карточку фотографии с описанием {description}")
     public PhotoCard card(String description) {
-        return new PhotoCard(cards.filter(new Locator.FilterOptions().setHasText(description)), description);
+        return new PhotoCard(cards.filter(new Locator.FilterOptions().setHas(
+                page.getByText(description, new Page.GetByTextOptions().setExact(true))
+                        .and(page.locator(".photo-card__content"))
+        )), description);
     }
 
     @Override

@@ -4,7 +4,6 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
-import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.page.component.HeaderComponent;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 
@@ -14,7 +13,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  * Страница путешествий, доступная после авторизации.
  */
 public final class TravelsPage implements TravelsNavigation {
-    public static String URL = TestConfig.FRONT_URL + "/my-travels";
+    public static String URL = MyTravelsPage.URL;
 
     private final Page page;
     private final HeaderComponent header;

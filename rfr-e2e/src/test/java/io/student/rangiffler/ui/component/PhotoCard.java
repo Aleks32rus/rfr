@@ -36,7 +36,8 @@ public final class PhotoCard implements PhotoCardChecks {
     @Override
     @Step("Проверить счётчик лайков карточки «{this}»: {likes}")
     public PhotoCard checkThatLikes(String likes) {
-        assertThat(button("like").locator("xpath=..")).hasText(likes);
+        assertThat(card.getByText(likes, new Locator.GetByTextOptions().setExact(true))
+                .and(card.locator(":not(.photo-card__content)"))).isVisible();
         return this;
     }
 
