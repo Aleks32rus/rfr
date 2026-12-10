@@ -3,6 +3,7 @@ package io.student.rangiffler.junit.extension;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.junit.Options;
 import com.microsoft.playwright.junit.OptionsFactory;
+import io.student.rangiffler.config.PlaywrightOptions;
 import io.student.rangiffler.config.TestConfig;
 
 /**
@@ -12,8 +13,7 @@ public final class BrowserOptions implements OptionsFactory {
 
     @Override
     public Options getOptions() {
-        return new Options()
-                .setHeadless(true)
+        return new PlaywrightOptions().getOptions()
                 .setContextOptions(contextOptions())
                 .setTestIdAttribute("data-test-id");
     }
