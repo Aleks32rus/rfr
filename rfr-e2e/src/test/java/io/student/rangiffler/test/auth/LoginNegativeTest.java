@@ -5,6 +5,7 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.junit.Options;
 import com.microsoft.playwright.junit.OptionsFactory;
 import com.microsoft.playwright.junit.UsePlaywright;
+import io.student.rangiffler.config.PlaywrightOptions;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
 import io.student.rangiffler.page.LandingPage;
@@ -21,7 +22,8 @@ public class LoginNegativeTest {
     public static final class EnglishLocale implements OptionsFactory {
         @Override
         public Options getOptions() {
-            return new Options().setContextOptions(new Browser.NewContextOptions().setLocale("en-US"));
+            return new PlaywrightOptions().getOptions()
+                    .setContextOptions(new Browser.NewContextOptions().setLocale("en-US"));
         }
     }
 

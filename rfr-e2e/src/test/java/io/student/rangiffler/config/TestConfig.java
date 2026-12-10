@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.util.Locale;
 
 /**
- * Адреса окружения: системные свойства имеют приоритет над переменными окружения и значениями по умолчанию.
+ * Настройки тестового запуска с приоритетом системных свойств над переменными окружения.
  */
 public final class TestConfig {
     private static final String DEFAULT_FRONT_URL = "http://localhost:3001";
@@ -34,6 +34,14 @@ public final class TestConfig {
     public static String commit() {
         String hash = System.getProperty("rfr.commit", "unknown");
         return hash.isBlank() ? "unknown" : hash;
+    }
+
+    public static String browser() {
+        return value("browser", "chromium");
+    }
+
+    public static boolean headless() {
+        return Boolean.parseBoolean(value("headless", "true"));
     }
 
     public static boolean standCheck() {
