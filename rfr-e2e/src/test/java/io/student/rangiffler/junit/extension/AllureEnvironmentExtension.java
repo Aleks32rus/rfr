@@ -24,8 +24,8 @@ public final class AllureEnvironmentExtension implements SuiteExtension {
         environment.setProperty("frontUrl", TestConfig.FRONT_URL);
         environment.setProperty("authUrl", TestConfig.AUTH_URL);
         environment.setProperty("apiUrl", TestConfig.API_URL);
-        environment.setProperty("browser", "chromium");
-        environment.setProperty("headless", "true");
+        environment.setProperty("browser", TestConfig.browser());
+        environment.setProperty("headless", Boolean.toString(TestConfig.headless()));
         environment.setProperty("commit", TestConfig.commit());
         for (Databases database : Databases.values()) {
             environment.setProperty(database.schema(), new Migrations.FlywayHistory(database).version());

@@ -1,33 +1,29 @@
 package io.student.rangiffler.test.auth;
 
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.junit.Options;
 import com.microsoft.playwright.junit.OptionsFactory;
 import com.microsoft.playwright.junit.UsePlaywright;
+import io.student.rangiffler.config.PlaywrightOptions;
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.junit.annotation.User;
-import io.student.rangiffler.junit.extension.BrowserTimeouts;
-import io.student.rangiffler.junit.extension.BrowserOptions;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.utils.RandomDataUtils;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-@UiTest
+@Tag("ui")
 @DisplayName("Вход с некорректными учётными данными")
 @UsePlaywright(LoginNegativeTest.EnglishLocale.class)
-public class LoginNegativeTest implements BrowserTimeouts {
+public class LoginNegativeTest {
 
-    /**
-     * Английская локаль для проверки текста ошибок входа.
-     */
     public static final class EnglishLocale implements OptionsFactory {
         @Override
         public Options getOptions() {
-            Options options = new BrowserOptions().getOptions();
-            options.contextOptions.setLocale("en-US");
-            return options;
+            return new PlaywrightOptions().getOptions()
+                    .setContextOptions(new Browser.NewContextOptions().setLocale("en-US"));
         }
     }
 

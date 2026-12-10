@@ -3,6 +3,7 @@ package io.student.rangiffler.junit.probe;
 import com.sun.net.httpserver.HttpServer;
 import io.student.rangiffler.junit.annotation.ProbeTarget;
 import io.student.rangiffler.junit.extension.StandReadinessExtension;
+import io.student.rangiffler.stand.GraphQlResponse;
 import io.student.rangiffler.stand.HttpService;
 import io.student.rangiffler.stand.Stand;
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.platform.engine.TestExecutionResult;
 import org.junit.platform.testkit.engine.EngineExecutionResults;
 import org.junit.platform.testkit.engine.EngineTestKit;
@@ -20,6 +23,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.http.HttpRequest;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -72,6 +77,17 @@ final class StandReadinessExtensionTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"errors\":[{\"message\":\"Недоступно\"}]}", "<html>Ожидание</html>"})
+    @DisplayName("HTTP 200 без успешного результата GraphQL не запускает тест")
+    void successfulStatusWithoutGraphQlDataCannotStartTests(String body) throws IOException {
+        try (Stub stub = new Stub(() -> true, body)) {
+            assertThat(execution(Guarded.class, stub, true, Duration.ofSeconds(1)).testEvents().started().count())
+                    .as("Мишень не должна стартовать без успешного ответа GraphQL")
+                    .isZero();
+        }
+    }
+
     @Test
     @DisplayName("Выключенная проверка не обращается к сервису")
     void disabledCheckSendsNoRequests() throws IOException {
@@ -114,7 +130,8 @@ final class StandReadinessExtensionTest {
             boolean check = Boolean.parseBoolean(context.getConfigurationParameter("rfr.probe.stand.check").orElseThrow());
             Duration timeout = Duration.parse(context.getConfigurationParameter("rfr.probe.stand.timeout").orElseThrow());
             new StandReadinessExtension(check, "probe-stand",
-                    new Stand(List.of(new HttpService("rfr-stub-7319", "start the stub", uri)),
+                    new Stand(List.of(new HttpService("rfr-stub-7319", "start the stub",
+                            HttpRequest.newBuilder(uri).GET().build(), new GraphQlResponse())),
                             timeout, Duration.ofMillis(100))).beforeAll(context);
         }
     }
@@ -154,11 +171,17 @@ final class StandReadinessExtensionTest {
         private final AtomicInteger requests = new AtomicInteger();
 
         private Stub(BooleanSupplier ready) throws IOException {
+            this(ready, "{\"data\":{\"__typename\":\"Query\"}}");
+        }
+
+        private Stub(BooleanSupplier ready, String body) throws IOException {
             this.server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
             server.createContext("/", exchange -> {
                 try (exchange) {
                     requests.incrementAndGet();
-                    exchange.sendResponseHeaders(ready.getAsBoolean() ? 200 : 503, -1);
+                    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(ready.getAsBoolean() ? 200 : 503, bytes.length);
+                    exchange.getResponseBody().write(bytes);
                 }
             });
             server.start();

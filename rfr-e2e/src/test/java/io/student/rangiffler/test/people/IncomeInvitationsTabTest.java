@@ -1,10 +1,9 @@
 package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
+import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
-import io.student.rangiffler.junit.annotation.UiTest;
-import io.student.rangiffler.junit.extension.BrowserTimeouts;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.PeoplePage;
 import org.junit.jupiter.api.DisplayName;
@@ -15,7 +14,7 @@ import org.junit.jupiter.api.Test;
  */
 @UiTest
 @DisplayName("Вкладка входящих приглашений")
-final class IncomeInvitationsTabTest implements BrowserTimeouts {
+final class IncomeInvitationsTabTest {
     @Test
     @DisplayName("Вкладка содержит только связанную запись текущего пользователя")
     void tabCannotIncludeAnotherUsersRelationships(Page page, @User(incomeInvitations = 1) TestUser user,

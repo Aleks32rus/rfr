@@ -1,10 +1,9 @@
 package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
+import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
-import io.student.rangiffler.junit.annotation.UiTest;
-import io.student.rangiffler.junit.extension.BrowserTimeouts;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.PeoplePage;
 import org.junit.jupiter.api.DisplayName;
@@ -15,7 +14,7 @@ import org.junit.jupiter.api.Test;
  */
 @UiTest
 @DisplayName("Вкладка исходящих приглашений")
-final class OutcomeInvitationsTabTest implements BrowserTimeouts {
+final class OutcomeInvitationsTabTest {
     @Test
     @DisplayName("Исходящее приглашение помечено как ожидающее принятия")
     void invitationCannotOmitWaitingStatus(Page page, @User(outcomeInvitations = 1) TestUser user) {

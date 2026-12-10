@@ -11,18 +11,18 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.function.IntPredicate;
+import java.util.function.Predicate;
 
 /**
- * Проверяет готовность сервиса по статусу ответа HTTP.
+ * Проверяет готовность сервиса по ответу HTTP.
  */
 public final class HttpService implements Service {
     private final String name;
     private final String hint;
     private final HttpRequest request;
-    private final IntPredicate accepted;
+    private final Predicate<HttpResponse<String>> accepted;
 
-    public HttpService(String name, String hint, HttpRequest request, IntPredicate accepted) {
+    public HttpService(String name, String hint, HttpRequest request, Predicate<HttpResponse<String>> accepted) {
         this.name = name;
         this.hint = hint;
         this.request = request;
@@ -30,7 +30,8 @@ public final class HttpService implements Service {
     }
 
     public HttpService(String name, String hint, URI uri) {
-        this(name, hint, HttpRequest.newBuilder(uri).GET().build(), status -> status >= 200 && status < 300);
+        this(name, hint, HttpRequest.newBuilder(uri).GET().build(),
+                response -> response.statusCode() >= 200 && response.statusCode() < 300);
     }
 
     @Override
@@ -81,10 +82,9 @@ public final class HttpService implements Service {
         }
         HttpRequest probe = HttpRequest.newBuilder(request, (name, value) -> true).uri(target)
                 .version(HttpClient.Version.HTTP_1_1).timeout(Duration.ofNanos(remaining)).build();
-        CompletableFuture<HttpResponse<Void>> response = client.sendAsync(probe, HttpResponse.BodyHandlers.discarding());
+        CompletableFuture<HttpResponse<String>> response = client.sendAsync(probe, HttpResponse.BodyHandlers.ofString());
         try {
-            return accepted.test(response.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS)
-                    .statusCode());
+            return accepted.test(response.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS));
         } catch (TimeoutException | ExecutionException failure) {
             return false;
         } finally {

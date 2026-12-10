@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.util.Locale;
 
 /**
- * Настройки тестового окружения с приоритетом системных свойств над переменными окружения.
+ * Настройки тестового запуска с приоритетом системных свойств над переменными окружения.
  */
 public final class TestConfig {
     private static final String DEFAULT_FRONT_URL = "http://localhost:3001";
@@ -36,6 +36,14 @@ public final class TestConfig {
         return hash.isBlank() ? "unknown" : hash;
     }
 
+    public static String browser() {
+        return value("browser", "chromium");
+    }
+
+    public static boolean headless() {
+        return Boolean.parseBoolean(value("headless", "true"));
+    }
+
     public static boolean standCheck() {
         return Boolean.parseBoolean(System.getProperty("rfr.standCheck",
                 System.getenv().getOrDefault("RFR_STAND_CHECK", "true")));
@@ -44,14 +52,6 @@ public final class TestConfig {
     public static Duration standTimeout() {
         return Duration.ofSeconds(Long.parseLong(System.getProperty("rfr.standTimeout",
                 System.getenv().getOrDefault("RFR_STAND_TIMEOUT", "180"))));
-    }
-
-    public static int viewportWidth() {
-        return Integer.parseInt(value("viewport.width", "1920"));
-    }
-
-    public static int viewportHeight() {
-        return Integer.parseInt(value("viewport.height", "1080"));
     }
 
     public static URI dbAddress() {

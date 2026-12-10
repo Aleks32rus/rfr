@@ -1,10 +1,9 @@
 package io.student.rangiffler.test;
 
 import com.microsoft.playwright.Page;
+import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
-import io.student.rangiffler.junit.annotation.UiTest;
-import io.student.rangiffler.junit.extension.BrowserTimeouts;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.PeoplePage;
 import org.junit.jupiter.api.DisplayName;
@@ -15,7 +14,7 @@ import org.junit.jupiter.api.Test;
  */
 @UiTest
 @DisplayName("Действия с дружбой в интерфейсе")
-final class FriendshipActionsTest implements BrowserTimeouts {
+final class FriendshipActionsTest {
     @Test
     @DisplayName("Пользователь может отправить приглашение через интерфейс")
     void sentInvitationCannotDisappearFromOutcome(Page page, @User TestUser user, @User TestUser peer) {

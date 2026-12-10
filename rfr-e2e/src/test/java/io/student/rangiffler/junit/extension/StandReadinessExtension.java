@@ -1,6 +1,7 @@
 package io.student.rangiffler.junit.extension;
 
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.stand.GraphQlResponse;
 import io.student.rangiffler.stand.HttpService;
 import io.student.rangiffler.stand.Stand;
 import io.student.rangiffler.stand.TcpService;
@@ -34,7 +35,7 @@ public final class StandReadinessExtension implements SuiteExtension {
                         HttpRequest.newBuilder(URI.create(TestConfig.API_URL).resolve("/graphql"))
                                 .header("Content-Type", "application/json")
                                 .POST(HttpRequest.BodyPublishers.ofString("{\"query\":\"{__typename}\"}")).build(),
-                        status -> true),
+                        new GraphQlResponse()),
                 new HttpService("rfr-gql-client", "npm run dev", URI.create(TestConfig.FRONT_URL))
         ), TestConfig.standTimeout(), Duration.ofSeconds(1)));
     }
