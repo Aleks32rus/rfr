@@ -1,9 +1,11 @@
 package io.student.rangiffler.config;
 
+import java.net.URI;
+import java.time.Duration;
 import java.util.Locale;
 
 /**
- * Адреса окружения: системные свойства имеют приоритет над переменными окружения и значениями по умолчанию.
+ * Настройки тестового запуска с приоритетом системных свойств над переменными окружения.
  */
 public final class TestConfig {
     private static final String DEFAULT_FRONT_URL = "http://localhost:3001";
@@ -27,6 +29,43 @@ public final class TestConfig {
     public static final String API_DB_PASSWORD = value("api.db.password", DEFAULT_API_DB_PASSWORD);
 
     private TestConfig() {
+    }
+
+    public static String commit() {
+        String hash = System.getProperty("rfr.commit", "unknown");
+        return hash.isBlank() ? "unknown" : hash;
+    }
+
+    public static String browser() {
+        return value("browser", "chromium");
+    }
+
+    public static boolean headless() {
+        return Boolean.parseBoolean(value("headless", "true"));
+    }
+
+    public static boolean standCheck() {
+        return Boolean.parseBoolean(System.getProperty("rfr.standCheck",
+                System.getenv().getOrDefault("RFR_STAND_CHECK", "true")));
+    }
+
+    public static Duration standTimeout() {
+        return Duration.ofSeconds(Long.parseLong(System.getProperty("rfr.standTimeout",
+                System.getenv().getOrDefault("RFR_STAND_TIMEOUT", "180"))));
+    }
+
+    public static int viewportWidth() {
+        return Integer.parseInt(value("viewport.width", "1920"));
+    }
+
+    public static int viewportHeight() {
+        return Integer.parseInt(value("viewport.height", "1080"));
+    }
+
+    public static URI dbAddress() {
+        URI database = URI.create(AUTH_DB_URL.replaceFirst("^jdbc:", ""));
+        return URI.create("tcp://" + (database.getPort() < 0
+                ? database.getHost() + ":3306" : database.getRawAuthority()));
     }
 
     private static String value(String key, String fallback) {
