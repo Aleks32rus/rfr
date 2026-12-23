@@ -1,16 +1,14 @@
 package io.student.rangiffler.test;
 
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.junit.UsePlaywright;
+import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.User;
 import io.student.rangiffler.page.LandingPage;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-@Tag("ui")
-@UsePlaywright
+@UiTest
 @DisplayName("Главная страница")
 public class MainPageTest {
 
