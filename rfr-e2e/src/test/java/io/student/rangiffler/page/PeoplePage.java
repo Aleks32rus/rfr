@@ -9,14 +9,12 @@ import io.qameta.allure.Step;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-
 /**
  * Управляет вкладками пользователей, поиском и действиями со связями.
  */
 public final class PeoplePage implements PeopleScreen {
     private final Page page;
-    private final Locator root;
+    private final PeopleTable table;
     private final Locator tabs;
     private final String query;
 
@@ -26,8 +24,9 @@ public final class PeoplePage implements PeopleScreen {
 
     public PeoplePage(Page page, String query) {
         this.page = page;
-        this.root = page.getByRole(AriaRole.MAIN);
-        this.tabs = root.getByRole(AriaRole.TABLIST, new Locator.GetByRoleOptions().setName("People tabs").setExact(true));
+        this.table = new PeopleTable(page, page.getByRole(AriaRole.MAIN).getByRole(AriaRole.TABPANEL));
+        this.tabs = page.getByRole(AriaRole.MAIN)
+                .getByRole(AriaRole.TABLIST, new Locator.GetByRoleOptions().setName("People tabs").setExact(true));
         this.query = query;
     }
 
@@ -67,17 +66,14 @@ public final class PeoplePage implements PeopleScreen {
     @Override
     @Step("Заполнить поиск пользователя: {username}")
     public PeoplePage fillSearch(String username) {
-        root.getByRole(AriaRole.TEXTBOX, new Locator.GetByRoleOptions().setName("search people").setExact(true))
-                .fill(username);
+        table.fillSearch(username);
         return this;
     }
 
     @Override
     @Step("Выполнить поиск пользователей")
     public PeoplePage submitSearch() {
-        page.waitForResponse(response -> operation(response, query),
-                () -> root.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("search").setExact(true))
-                        .click()).finished();
+        page.waitForResponse(response -> operation(response, query), table::submitSearch).finished();
         return this;
     }
 
@@ -85,8 +81,7 @@ public final class PeoplePage implements PeopleScreen {
     @Step("Отправить приглашение пользователю: {username}")
     public PeoplePage sendInvitation(String username) {
         page.waitForResponse(response -> operation(response, "FriendshipAction"),
-                () -> row(username).getByRole(AriaRole.BUTTON,
-                        new Locator.GetByRoleOptions().setName("Add").setExact(true)).click()).finished();
+                table.row(username)::sendInvitation).finished();
         return this;
     }
 
@@ -94,8 +89,7 @@ public final class PeoplePage implements PeopleScreen {
     @Step("Принять приглашение пользователя: {username}")
     public PeoplePage acceptInvitation(String username) {
         page.waitForResponse(response -> operation(response, "FriendshipAction"),
-                () -> row(username).getByRole(AriaRole.BUTTON,
-                        new Locator.GetByRoleOptions().setName("Accept").setExact(true)).click()).finished();
+                table.row(username)::acceptInvitation).finished();
         return this;
     }
 
@@ -110,64 +104,56 @@ public final class PeoplePage implements PeopleScreen {
     @Override
     @Step("Проверить количество друзей: {count}")
     public PeoplePage shouldHaveFriends(int count) {
-        assertThat(root.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHas(
-                page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Remove").setExact(true)))))
-                .hasCount(count);
+        table.shouldHaveFriends(count);
         return this;
     }
 
     @Override
     @Step("Проверить количество входящих приглашений: {count}")
     public PeoplePage shouldHaveIncomeInvitations(int count) {
-        assertThat(root.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHas(
-                page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Accept").setExact(true)))))
-                .hasCount(count);
+        table.shouldHaveIncomeInvitations(count);
         return this;
     }
 
     @Override
     @Step("Проверить исходящее приглашение пользователю: {username}")
     public PeoplePage shouldHaveOutgoingInvitation(String username) {
-        assertThat(row(username).getByRole(AriaRole.BUTTON,
-                new Locator.GetByRoleOptions().setName("Cancel").setExact(true))).isVisible();
+        table.row(username).shouldHaveOutgoingInvitation();
         return this;
     }
 
     @Override
     @Step("Проверить дружбу с пользователем: {username}")
     public PeoplePage shouldHaveFriend(String username) {
-        assertThat(row(username).getByRole(AriaRole.BUTTON,
-                new Locator.GetByRoleOptions().setName("Remove").setExact(true))).isVisible();
+        table.row(username).shouldHaveFriend();
         return this;
     }
 
     @Override
     @Step("Проверить точный состав пользователей вкладки: {usernames}")
     public PeoplePage shouldHavePeople(String... usernames) {
-        assertThat(root.getByRole(AriaRole.TABLE).locator("tbody tr > td:nth-child(2)"))
-                .hasText(usernames);
+        table.shouldHavePeople(usernames);
         return this;
     }
 
     @Override
     @Step("Проверить кнопки строки пользователя {username}: {actions}")
     public PeoplePage shouldHaveActions(String username, String... actions) {
-        assertThat(row(username).getByRole(AriaRole.BUTTON)).hasText(actions);
+        table.row(username).shouldHaveActions(actions);
         return this;
     }
 
     @Override
     @Step("Проверить ожидание принятия приглашения пользователем: {username}")
     public PeoplePage shouldHaveWaitingInvitation(String username) {
-        assertThat(row(username).getByText("Waiting...", new Locator.GetByTextOptions().setExact(true))).isVisible();
+        table.row(username).shouldHaveWaitingInvitation();
         return this;
     }
 
     @Override
     @Step("Проверить пустое состояние вкладки пользователей")
     public PeoplePage shouldBeEmpty() {
-        assertThat(root.getByRole(AriaRole.ALERT).or(root.getByText("There are no users yet",
-                new Locator.GetByTextOptions().setExact(true)))).hasText(new String[]{"There are no users yet"});
+        table.shouldBeEmpty();
         return this;
     }
 
@@ -177,11 +163,6 @@ public final class PeoplePage implements PeopleScreen {
             page.waitForResponse(response -> operation(response, operation), tab::click).finished();
         }
         return new PeoplePage(page, operation);
-    }
-
-    private Locator row(String username) {
-        return root.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHas(
-                page.getByRole(AriaRole.CELL, new Page.GetByRoleOptions().setName(username).setExact(true))));
     }
 
     private boolean operation(Response response, String operation) {
