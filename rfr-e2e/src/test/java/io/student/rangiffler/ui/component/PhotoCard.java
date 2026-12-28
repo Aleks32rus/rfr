@@ -9,7 +9,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 /**
  * Представляет действия и счётчик лайков одной карточки фотографии.
  */
-public final class PhotoCard implements PhotoCardChecks {
+public final class PhotoCard {
     private final Locator card;
     private final String description;
 
@@ -18,14 +18,12 @@ public final class PhotoCard implements PhotoCardChecks {
         this.description = description;
     }
 
-    @Override
     @Step("Проверить меню владельца карточки «{this}»")
     public PhotoCard checkThatOwnerMenuVisible() {
         assertThat(button("Photo actions")).isVisible();
         return this;
     }
 
-    @Override
     @Step("Проверить, что меню владельца карточки «{this}» отсутствует")
     public PhotoCard checkThatOwnerMenuAbsent() {
         assertThat(card).isVisible();
@@ -33,7 +31,6 @@ public final class PhotoCard implements PhotoCardChecks {
         return this;
     }
 
-    @Override
     @Step("Проверить счётчик лайков карточки «{this}»: {likes}")
     public PhotoCard checkThatLikes(String likes) {
         assertThat(card.getByText(likes, new Locator.GetByTextOptions().setExact(true))
