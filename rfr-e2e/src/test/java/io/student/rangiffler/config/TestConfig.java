@@ -54,6 +54,14 @@ public final class TestConfig {
                 System.getenv().getOrDefault("RFR_STAND_TIMEOUT", "180"))));
     }
 
+    public static int viewportWidth() {
+        return Integer.parseInt(value("viewport.width", "1920"));
+    }
+
+    public static int viewportHeight() {
+        return Integer.parseInt(value("viewport.height", "1080"));
+    }
+
     public static URI dbAddress() {
         URI database = URI.create(AUTH_DB_URL.replaceFirst("^jdbc:", ""));
         return URI.create("tcp://" + (database.getPort() < 0

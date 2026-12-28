@@ -126,6 +126,41 @@ jobs:
       - name: Запустить клиент
         working-directory: rfr-gql-client
         run: npm run dev -- --strictPort > "$RUNNER_TEMP/frontend.log" 2>&1 &
+      - name: Дождаться готовности бэкендов
+        run: |
+          node --input-type=module <<'NODE'
+          import { setTimeout as delay } from 'node:timers/promises';
+
+          const deadline = Date.now() + Number(process.env.RFR_STAND_TIMEOUT) * 1000;
+          async function waitFor(service, url, ready, options = {}) {
+            let reason = 'истекло время ожидания';
+            while (Date.now() < deadline) {
+              try {
+                const response = await fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
+                if (response.status === 200 && ready(await response.json())) {
+                  console.log(service + ' готов');
+                  return;
+                }
+                reason = 'HTTP ' + response.status + ', сервис не подтвердил готовность';
+              } catch (error) {
+                reason = error.cause?.code ?? error.message;
+              }
+              await delay(1000);
+            }
+            throw new Error(service + ' не готов: ' + reason);
+          }
+
+          await Promise.all([
+            waitFor('rfr-auth', process.env.VITE_AUTH_URL + '/.well-known/openid-configuration',
+              data => Boolean(data.issuer)),
+            waitFor('rfr-api', process.env.VITE_API_URL + '/graphql',
+              result => !('errors' in result) && result.data?.__typename === 'Query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: '{__typename}' })
+              })
+          ]);
+          NODE
       - name: Запустить E2E-тесты
         run: ./gradlew :rfr-e2e:test --no-daemon
       - name: Сохранить исходные результаты Allure
