@@ -20,7 +20,7 @@ public final class BrowserTraceExtension implements BeforeEachCallback, AfterTes
 
     @Override
     public void beforeEach(ExtensionContext context) {
-        tracing(context).start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
+        tracing(context).start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
     }
 
     @Override
