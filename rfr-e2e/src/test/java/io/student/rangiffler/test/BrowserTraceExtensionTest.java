@@ -1,5 +1,6 @@
 package io.student.rangiffler.test;
 
+import io.student.rangiffler.junit.annotation.ProbeTarget;
 import io.student.rangiffler.junit.extension.BrowserTraceExtension;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ final class BrowserTraceExtensionTest {
     @DisplayName("Сбой до запуска трассировки не вызывает дополнительную ошибку при завершении")
     void failedPreparationCannotCauseAnotherFailure() {
         Throwable failure = EngineTestKit.engine("junit-jupiter").selectors(selectClass(Scenario.class))
+                .configurationParameter("rfr.probe.targets.enabled", "true")
                 .execute().testEvents().failed().list().getFirst()
                 .getRequiredPayload(TestExecutionResult.class).getThrowable().orElseThrow();
         assertThat(failure).as("Завершение не должно добавлять ошибку к сбою подготовки")
@@ -40,6 +42,7 @@ final class BrowserTraceExtensionTest {
     /**
      * Воспроизводит пропуск запуска трассировки в жизненном цикле JUnit.
      */
+    @ProbeTarget
     @ExtendWith({Failure.class, BrowserTraceExtension.class})
     @DisplayName("Ошибка подготовки до запуска трассировки")
     static final class Scenario {
