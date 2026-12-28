@@ -18,6 +18,8 @@ interface MyTravelsScreen {
 
     MyTravelsPage checkThatCardCount(int count);
 
+    MyTravelsPage checkThatDescriptions(String... descriptions);
+
     MyTravelsPage checkThatVisitedCountries(String text);
 
     MyTravelsPage checkThatCountryFilter(String country);

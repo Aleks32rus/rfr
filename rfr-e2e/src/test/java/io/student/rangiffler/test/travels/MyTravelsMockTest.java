@@ -1,6 +1,7 @@
 package io.student.rangiffler.test.travels;
 
 import com.microsoft.playwright.Page;
+import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.junit.annotation.UiTest;
 import io.student.rangiffler.junit.annotation.User;
@@ -8,6 +9,8 @@ import io.student.rangiffler.junit.extension.BrowserTimeouts;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
 
 import static io.student.rangiffler.data.MockPhoto.AMSTERDAM;
 import static io.student.rangiffler.data.MockPhoto.PARIS;
@@ -23,14 +26,19 @@ final class MyTravelsMockTest implements BrowserTimeouts {
     @Test
     @DisplayName("После входа на mock-ленте видны четыре свои фотографии и счётчик своих стран")
     void onlyMyTravelsShowsOwnPhotos(Page page, @User TestUser user) {
-        TravelsLogin.open(page, user).checkThatCardCount(4).checkThatVisitedCountries("4 countries visited");
+        TravelsLogin.open(page, user).checkThatCardCount(4)
+                .checkThatDescriptions(Arrays.stream(MockPhoto.values()).filter(MockPhoto::own)
+                        .map(MockPhoto::description).toArray(String[]::new))
+                .checkThatVisitedCountries("4 countries visited");
     }
 
     @Test
     @DisplayName("Режим с друзьями показывает семь фотографий и счётчик всех стран на mock-ленте")
     void withFriendsAddsFriendsPhotos(Page page, @User TestUser user) {
         TravelsLogin.open(page, user).clickWithFriends()
-                .checkThatCardCount(7).checkThatVisitedCountries("7 countries visited");
+                .checkThatCardCount(7)
+                .checkThatDescriptions(Arrays.stream(MockPhoto.values()).map(MockPhoto::description).toArray(String[]::new))
+                .checkThatVisitedCountries("7 countries visited");
     }
 
     @Test

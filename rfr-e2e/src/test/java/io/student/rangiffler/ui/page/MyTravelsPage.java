@@ -75,6 +75,13 @@ public final class MyTravelsPage implements MyTravelsScreen {
     }
 
     @Override
+    @Step("Проверить описания фотографий в ленте: {descriptions}")
+    public MyTravelsPage checkThatDescriptions(String... descriptions) {
+        assertThat(cards.locator(".photo-card__content")).hasText(descriptions);
+        return this;
+    }
+
+    @Override
     @Step("Проверить счётчик посещённых стран: {text}")
     public MyTravelsPage checkThatVisitedCountries(String text) {
         assertThat(button(main, text)).hasText(text);
